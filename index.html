@@ -1,0 +1,1691 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>🧠 Брейн-ринг: Игра эрудитов</title>
+  <style>
+    /* ==================== ЦВЕТОВАЯ ПАЛИТРА И БАЗОВЫЕ СТИЛИ ==================== */
+    :root {
+      --primary-orange: #FF9F43;
+      --primary-green: #2ECC71;
+      --primary-yellow: #F1C40F;
+      --primary-blue: #3498DB;
+      --primary-purple: #9B59B6;
+      --dark-blue: #2C3E50;
+      --light-bg: #FFF9E6;
+      --white: #FFFFFF;
+      --shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+      --shadow-hover: 0 10px 25px rgba(0, 0, 0, 0.25);
+      --transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+      --border-radius: 20px;
+      --border-radius-lg: 30px;
+      --font-main: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: var(--font-main);
+      background: linear-gradient(135deg, #FFF9E6 0%, #E3F2FD 100%);
+      color: var(--dark-blue);
+      line-height: 1.6;
+      min-height: 100vh;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    /* ==================== КОНТЕЙНЕРЫ И ЭКРАНЫ ==================== */
+    .screen {
+      max-width: 900px;
+      margin: 0 auto;
+      background: var(--white);
+      border-radius: var(--border-radius-lg);
+      box-shadow: var(--shadow);
+      padding: 30px;
+      min-height: 85vh;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      transition: var(--transition);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .screen.hidden {
+      display: none;
+      opacity: 0;
+      transform: scale(0.95);
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: scale(1);
+      animation: fadeIn 0.5s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* ==================== ЗАГОЛОВКИ И ТЕКСТ ==================== */
+    h1 {
+      font-size: 2.8rem;
+      margin-bottom: 20px;
+      background: linear-gradient(45deg, var(--primary-orange), var(--primary-blue), var(--primary-green));
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 15px;
+    }
+
+    h2 {
+      font-size: 2.2rem;
+      margin: 20px 0 30px;
+      color: var(--dark-blue);
+      position: relative;
+      padding-bottom: 15px;
+    }
+
+    h2::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 80px;
+      height: 4px;
+      background: var(--primary-yellow);
+      border-radius: 2px;
+    }
+
+    p {
+      font-size: 1.3rem;
+      margin: 15px 0;
+      max-width: 700px;
+    }
+
+    .subtitle {
+      font-size: 1.4rem;
+      color: #555;
+      margin-bottom: 30px;
+      font-weight: 500;
+    }
+
+    /* ==================== КНОПКИ ==================== */
+    .btn {
+      background: linear-gradient(45deg, var(--primary-blue), var(--primary-purple));
+      color: white;
+      border: none;
+      padding: 16px 45px;
+      font-size: 1.4rem;
+      font-weight: 600;
+      border-radius: 50px;
+      cursor: pointer;
+      margin: 15px 10px;
+      transition: var(--transition);
+      box-shadow: var(--shadow);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      position: relative;
+      overflow: hidden;
+      z-index: 1;
+    }
+
+    .btn::after {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: linear-gradient(45deg, var(--primary-purple), var(--primary-blue));
+      z-index: -1;
+      transition: var(--transition);
+      opacity: 0;
+    }
+
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .btn:hover::after {
+      opacity: 1;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn-easy {
+      background: linear-gradient(45deg, var(--primary-green), #27AE60);
+    }
+    .btn-easy::after {
+      background: linear-gradient(45deg, #27AE60, var(--primary-green));
+    }
+
+    .btn-medium {
+      background: linear-gradient(45deg, var(--primary-yellow), #E67E22);
+      color: #333;
+    }
+    .btn-medium::after {
+      background: linear-gradient(45deg, #E67E22, var(--primary-yellow));
+    }
+
+    .btn-hard {
+      background: linear-gradient(45deg, var(--primary-orange), #D35400);
+    }
+    .btn-hard::after {
+      background: linear-gradient(45deg, #D35400, var(--primary-orange));
+    }
+
+    .btn-secondary {
+      background: linear-gradient(45deg, #95A5A6, #7F8C8D);
+    }
+    .btn-secondary::after {
+      background: linear-gradient(45deg, #7F8C8D, #95A5A6);
+    }
+
+    .btn-large {
+      padding: 20px 60px;
+      font-size: 1.6rem;
+      margin: 25px 15px;
+    }
+
+    /* ==================== ФОРМЫ И ВВОД ==================== */
+    .team-inputs {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+      width: 100%;
+      max-width: 600px;
+      margin: 25px 0;
+    }
+
+    @media (min-width: 600px) {
+      .team-inputs {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .team-input-group {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .team-input-group label {
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 1.2rem;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .team-input-group input {
+      width: 100%;
+      padding: 14px 20px;
+      border: 3px solid var(--primary-blue);
+      border-radius: 15px;
+      font-size: 1.2rem;
+      transition: var(--transition);
+      background: var(--light-bg);
+    }
+
+    .team-input-group input:focus {
+      outline: none;
+      border-color: var(--primary-orange);
+      box-shadow: 0 0 0 4px rgba(255, 159, 67, 0.2);
+      transform: scale(1.02);
+    }
+
+    /* ==================== ИГРОВОЙ ЭКРАН ==================== */
+    .game-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+      margin-bottom: 25px;
+      flex-wrap: wrap;
+      gap: 15px;
+    }
+
+    .current-team {
+      background: linear-gradient(45deg, var(--primary-blue), var(--primary-purple));
+      color: white;
+      padding: 12px 25px;
+      border-radius: 50px;
+      font-weight: 700;
+      font-size: 1.4rem;
+      box-shadow: var(--shadow);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .score-display {
+      display: flex;
+      gap: 15px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+
+    .team-score {
+      background: var(--light-bg);
+      border: 3px solid var(--primary-green);
+      border-radius: 15px;
+      padding: 10px 20px;
+      min-width: 120px;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+    }
+
+    .team-score.active {
+      transform: scale(1.1);
+      border-color: var(--primary-orange);
+      box-shadow: 0 0 0 4px rgba(255, 159, 67, 0.3);
+    }
+
+    .level-selection {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 25px 0;
+      width: 100%;
+    }
+
+    .level-title {
+      font-size: 1.6rem;
+      margin-bottom: 20px;
+      font-weight: 600;
+      color: var(--dark-blue);
+    }
+
+    .level-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 15px;
+      margin-bottom: 30px;
+    }
+
+    .question-container {
+      background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      border-radius: var(--border-radius);
+      padding: 25px;
+      margin: 20px 0;
+      width: 100%;
+      box-shadow: inset 0 0 15px rgba(0,0,0,0.05);
+      border: 2px dashed var(--primary-blue);
+    }
+
+    .question-text {
+      font-size: 1.8rem;
+      font-weight: 600;
+      margin-bottom: 25px;
+      line-height: 1.4;
+      min-height: 80px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .options-container {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 15px;
+      width: 100%;
+      max-width: 700px;
+      margin: 0 auto;
+    }
+
+    @media (min-width: 600px) {
+      .options-container {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-btn {
+      background: var(--white);
+      border: 3px solid var(--primary-blue);
+      border-radius: 18px;
+      padding: 18px 20px;
+      font-size: 1.3rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: var(--transition);
+      text-align: left;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: var(--shadow);
+      position: relative;
+      overflow: hidden;
+    }
+
+    .option-btn:hover {
+      transform: translateX(5px);
+      border-color: var(--primary-orange);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .option-btn::before {
+      content: '';
+      position: absolute;
+      left: 0;
+      top: 0;
+      height: 100%;
+      width: 4px;
+      background: var(--primary-blue);
+      transition: var(--transition);
+    }
+
+    .option-btn:hover::before {
+      width: 8px;
+      background: var(--primary-orange);
+    }
+
+    .option-btn.correct {
+      background: linear-gradient(45deg, #d4edda, #c3e6cb);
+      border-color: var(--primary-green);
+      animation: pulse 0.4s;
+    }
+
+    .option-btn.incorrect {
+      background: linear-gradient(45deg, #f8d7da, #f5c6cb);
+      border-color: #dc3545;
+      animation: shake 0.5s;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.03); }
+      100% { transform: scale(1); }
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-8px); }
+      75% { transform: translateX(8px); }
+    }
+
+    .feedback {
+      font-size: 2.5rem;
+      font-weight: 800;
+      margin: 20px 0;
+      min-height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .feedback.correct {
+      color: var(--primary-green);
+      animation: bounce 0.6s;
+    }
+
+    .feedback.incorrect {
+      color: #e74c3c;
+      animation: shake 0.5s;
+    }
+
+    @keyframes bounce {
+      0%, 20%, 50%, 80%, 100% {transform: translateY(0);}
+      40% {transform: translateY(-20px);}
+      60% {transform: translateY(-10px);}
+    }
+
+    .next-btn-container {
+      margin-top: 25px;
+      width: 100%;
+      display: flex;
+      justify-content: center;
+    }
+
+    .next-btn {
+      display: none;
+    }
+
+    .next-btn.visible {
+      display: inline-flex;
+    }
+
+    /* ==================== ЭКРАН РЕЗУЛЬТАТОВ ==================== */
+    .results-container {
+      width: 100%;
+      max-width: 700px;
+      margin: 20px 0;
+    }
+
+    .results-list {
+      list-style: none;
+      margin: 25px 0;
+      width: 100%;
+    }
+
+    .result-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 25px;
+      margin: 12px 0;
+      background: var(--light-bg);
+      border-radius: 18px;
+      font-size: 1.4rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      border-left: 5px solid var(--primary-blue);
+      transition: var(--transition);
+    }
+
+    .result-item:hover {
+      transform: translateX(5px);
+      box-shadow: var(--shadow-hover);
+    }
+
+    .result-item.first {
+      background: linear-gradient(45deg, #FFF9E6, #FFEBEE);
+      border-left-color: var(--primary-yellow);
+      font-size: 1.5rem;
+      transform: scale(1.03);
+    }
+
+    .result-item.second {
+      border-left-color: var(--primary-green);
+    }
+
+    .result-item.third {
+      border-left-color: var(--primary-orange);
+    }
+
+    .result-score {
+      background: var(--white);
+      padding: 8px 20px;
+      border-radius: 30px;
+      font-weight: 700;
+      min-width: 80px;
+      text-align: center;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+
+    .final-message {
+      font-size: 2.2rem;
+      font-weight: 800;
+      margin: 25px 0;
+      padding: 20px;
+      background: linear-gradient(45deg, var(--primary-yellow), var(--primary-orange));
+      border-radius: var(--border-radius);
+      color: white;
+      text-shadow: 1px 1px 3px rgba(0,0,0,0.2);
+      animation: pulse 2s infinite;
+      box-shadow: var(--shadow-hover);
+    }
+
+    .confetti-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 1000;
+      display: none;
+    }
+
+    .confetti {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      background: var(--primary-yellow);
+      border-radius: 2px;
+      animation: fall linear forwards;
+      opacity: 0;
+    }
+
+    @keyframes fall {
+      to {
+        transform: translateY(100vh) rotate(360deg);
+        opacity: 0;
+      }
+    }
+
+    /* ==================== SVG ИКОНКИ ==================== */
+    .icon {
+      width: 28px;
+      height: 28px;
+      display: inline-block;
+      vertical-align: middle;
+      fill: currentColor;
+    }
+
+    .icon-lg {
+      width: 40px;
+      height: 40px;
+    }
+
+    .icon-xlg {
+      width: 60px;
+      height: 60px;
+      margin: 10px 0;
+    }
+
+    /* ==================== ДОПОЛНИТЕЛЬНЫЕ ЭЛЕМЕНТЫ ==================== */
+    .sound-toggle {
+      position: absolute;
+      top: 20px;
+      right: 20px;
+      background: var(--white);
+      border: 3px solid var(--primary-blue);
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: var(--shadow);
+      transition: var(--transition);
+      z-index: 10;
+    }
+
+    .sound-toggle:hover {
+      transform: scale(1.1);
+      border-color: var(--primary-orange);
+    }
+
+    .sound-toggle.muted .sound-on {
+      display: none;
+    }
+
+    .sound-toggle:not(.muted) .sound-off {
+      display: none;
+    }
+
+    .progress-container {
+      width: 100%;
+      max-width: 600px;
+      margin: 20px 0;
+      background: #e0e0e0;
+      border-radius: 20px;
+      overflow: hidden;
+      height: 12px;
+    }
+
+    .progress-bar {
+      height: 100%;
+      background: linear-gradient(90deg, var(--primary-green), var(--primary-blue));
+      border-radius: 20px;
+      width: 0%;
+      transition: width 0.5s ease;
+    }
+
+    .question-counter {
+      font-weight: 600;
+      font-size: 1.2rem;
+      margin-bottom: 10px;
+      color: var(--dark-blue);
+    }
+
+    .difficulty-badge {
+      display: inline-block;
+      padding: 5px 15px;
+      border-radius: 20px;
+      font-weight: 600;
+      margin: 10px 0;
+      font-size: 1.1rem;
+    }
+
+    .badge-easy {
+      background: rgba(46, 204, 113, 0.2);
+      color: #27AE60;
+      border: 2px solid var(--primary-green);
+    }
+
+    .badge-medium {
+      background: rgba(241, 196, 15, 0.2);
+      color: #D35400;
+      border: 2px solid var(--primary-yellow);
+    }
+
+    .badge-hard {
+      background: rgba(255, 159, 67, 0.2);
+      color: #D35400;
+      border: 2px solid var(--primary-orange);
+    }
+
+    /* ==================== АДАПТИВНОСТЬ ==================== */
+    @media (max-width: 768px) {
+      .screen {
+        padding: 20px;
+        border-radius: var(--border-radius);
+        min-height: 90vh;
+      }
+      
+      h1 {
+        font-size: 2.3rem;
+      }
+      
+      h2 {
+        font-size: 1.9rem;
+      }
+      
+      .btn {
+        padding: 14px 35px;
+        font-size: 1.3rem;
+        margin: 10px 5px;
+      }
+      
+      .btn-large {
+        padding: 16px 45px;
+        font-size: 1.4rem;
+      }
+      
+      .question-text {
+        font-size: 1.5rem;
+        min-height: auto;
+      }
+      
+      .option-btn {
+        padding: 15px 18px;
+        font-size: 1.2rem;
+      }
+      
+      .current-team, .team-score {
+        font-size: 1.2rem;
+        padding: 8px 18px;
+      }
+      
+      .final-message {
+        font-size: 1.8rem;
+        padding: 15px;
+      }
+      
+      .result-item {
+        font-size: 1.3rem;
+        padding: 15px 20px;
+      }
+    }
+
+    @media (max-width: 480px) {
+      body {
+        padding: 10px;
+      }
+      
+      .screen {
+        padding: 15px;
+        border-radius: 15px;
+      }
+      
+      h1 {
+        font-size: 2rem;
+      }
+      
+      .level-buttons {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .btn {
+        width: 90%;
+        justify-content: center;
+      }
+      
+      .options-container {
+        grid-template-columns: 1fr;
+      }
+      
+      .game-header {
+        flex-direction: column;
+        align-items: center;
+      }
+      
+      .score-display {
+        width: 100%;
+        justify-content: center;
+      }
+    }
+
+    /* ==================== АНИМАЦИИ ДЛЯ КОНФЕТТИ ==================== */
+    @keyframes confetti-fall {
+      0% {
+        transform: translateY(-10px) rotate(0deg);
+        opacity: 1;
+      }
+      100% {
+        transform: translateY(100vh) rotate(720deg);
+        opacity: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- Кнопка включения/выключения звука -->
+  <div class="sound-toggle" id="soundToggle" title="Включить/выключить звук">
+    <svg class="icon icon-lg sound-on" viewBox="0 0 24 24">
+      <path d="M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02zM14 3.23v2.06c2.89.86 5 3.54 5 6.71s-2.11 5.85-5 6.71v2.06c4.01-.91 7-4.49 7-8.77s-2.99-7.86-7-8.77z"/>
+    </svg>
+    <svg class="icon icon-lg sound-off" viewBox="0 0 24 24">
+      <path d="M16.5 12c0-1.77-1.02-3.29-2.5-4.03v2.21l2.45 2.45c.03-.2.05-.41.05-.63zm2.5 0c0 .94-.2 1.82-.54 2.64l1.51 1.51C20.63 14.91 21 13.5 21 12c0-4.28-2.99-7.86-7-8.77v2.06c2.89.86 5 3.54 5 6.71zM4.27 3L3 4.27 7.73 9H3v6h4l5 5v-6.73l4.25 4.25c-.67.52-1.42.93-2.25 1.18v2.06c1.38-.31 2.63-.95 3.69-1.81L19.73 21 21 19.73l-9-9L4.27 3zM12 4L9.91 6.09 12 8.18V4z"/>
+    </svg>
+  </div>
+
+  <!-- Контейнер для конфетти -->
+  <div class="confetti-container" id="confettiContainer"></div>
+
+  <!-- ЭКРАН ПРИВЕТСТВИЯ -->
+  <section class="screen active" id="welcomeScreen">
+    <h1>
+      <svg class="icon icon-xlg" viewBox="0 0 24 24">
+        <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/>
+      </svg>
+      Брейн-ринг
+    </h1>
+    <p class="subtitle">Интеллектуальная битва капитанов команд • 16-17 лет</p>
+    
+    <div class="team-inputs">
+      <div class="team-input-group">
+        <label for="team1">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+          </svg>
+          Команда 1
+        </label>
+        <input type="text" id="team1" placeholder="Название команды" maxlength="20">
+      </div>
+      <div class="team-input-group">
+        <label for="team2">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+          </svg>
+          Команда 2
+        </label>
+        <input type="text" id="team2" placeholder="Название команды" maxlength="20">
+      </div>
+      <div class="team-input-group">
+        <label for="team3">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+          </svg>
+          Команда 3
+        </label>
+        <input type="text" id="team3" placeholder="Название команды" maxlength="20">
+      </div>
+      <div class="team-input-group">
+        <label for="team4">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+          </svg>
+          Команда 4
+        </label>
+        <input type="text" id="team4" placeholder="Название команды" maxlength="20">
+      </div>
+    </div>
+    
+    <button class="btn btn-large" id="startBtn">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M8 5v14l11-7z"/>
+      </svg>
+      Начать игру
+    </button>
+    
+    <p style="margin-top: 25px; font-size: 1.1rem; color: #666;">
+      💡 Подсказка: Если не вводить названия, команды создадутся автоматически
+    </p>
+  </section>
+
+  <!-- ИГРОВОЙ ЭКРАН -->
+  <section class="screen hidden" id="gameScreen">
+    <div class="game-header">
+      <div class="current-team" id="currentTeamDisplay">
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M16 11c1.66 0 2.99-1.34 2.99-3S17.66 5 16 5c-1.66 0-3 1.34-3 3s1.34 3 3 3zm-8 0c1.66 0 2.99-1.34 2.99-3S9.66 5 8 5C6.34 5 5 6.34 5 8s1.34 3 3 3zm0 2c-2.33 0-7 1.17-7 3.5V19h14v-2.5c0-2.33-4.67-3.5-7-3.5zm8 0c-.29 0-.62.02-.97.05 1.16.84 1.97 1.97 1.97 3.45V19h6v-2.5c0-2.33-4.67-3.5-7-3.5z"/>
+        </svg>
+        <span id="currentTeamName">Команда 1</span>
+      </div>
+      <div class="score-display" id="scoreDisplay">
+        <!-- Счета команд будут добавлены динамически -->
+      </div>
+    </div>
+    
+    <div class="question-counter">
+      Вопрос <span id="questionNumber">1</span> из 12
+    </div>
+    
+    <div class="progress-container">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+    
+    <div class="level-selection">
+      <div class="level-title">Выберите уровень сложности:</div>
+      <div class="level-buttons">
+        <button class="btn btn-easy" data-level="easy">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/>
+          </svg>
+          Лёгкий (10)
+        </button>
+        <button class="btn btn-medium" data-level="medium">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+          </svg>
+          Средний (20)
+        </button>
+        <button class="btn btn-hard" data-level="hard">
+          <svg class="icon" viewBox="0 0 24 24">
+            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 15h2v-2h-2v2zm0-4h2V7h-2v6z"/>
+          </svg>
+          Сложный (30)
+        </button>
+      </div>
+    </div>
+    
+    <div class="question-container">
+      <div class="question-text" id="questionText">
+        Выберите уровень сложности, чтобы получить вопрос!
+      </div>
+      <div class="options-container" id="optionsContainer">
+        <!-- Варианты ответов будут добавлены динамически -->
+      </div>
+    </div>
+    
+    <div class="feedback" id="feedback"></div>
+    
+    <div class="next-btn-container">
+      <button class="btn btn-secondary next-btn" id="nextBtn">
+        Следующий вопрос
+        <svg class="icon" viewBox="0 0 24 24">
+          <path d="M10 6L8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z"/>
+        </svg>
+      </button>
+    </div>
+  </section>
+
+  <!-- ЭКРАН РЕЗУЛЬТАТОВ -->
+  <section class="screen hidden" id="resultsScreen">
+    <h1>
+      <svg class="icon icon-xlg" viewBox="0 0 24 24">
+        <path d="M12 17.27L18.18 21l-1.64-7.03L22 9.24l-7.19-.61L12 2 9.19 8.63 2 9.24l5.46 4.73L5.82 21z"/>
+      </svg>
+      Результаты игры
+    </h1>
+    
+    <div class="final-message" id="finalMessage">
+      Отличная работа, капитаны! 🎉
+    </div>
+    
+    <div class="results-container">
+      <ul class="results-list" id="resultsList">
+        <!-- Результаты команд будут добавлены динамически -->
+      </ul>
+    </div>
+    
+    <button class="btn btn-large" id="playAgainBtn">
+      <svg class="icon" viewBox="0 0 24 24">
+        <path d="M17.65 6.35C16.2 4.9 14.21 4 12 4c-4.42 0-7.99 3.58-7.99 8s3.57 8 7.99 8c3.73 0 6.84-2.55 7.73-6h-2.08c-.82 2.33-3.04 4-5.65 4-3.31 0-6-2.69-6-6s2.69-6 6-6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/>
+      </svg>
+      Сыграть снова
+    </button>
+    
+    <p style="margin-top: 25px; font-size: 1.2rem; color: #555;">
+      Спасибо за участие в интеллектуальной битве! 💫
+    </p>
+  </section>
+
+  <script>
+    /**
+     * ==================== ДАННЫЕ ИГРЫ ====================
+     * 12 уникальных вопросов по 4 темам: живопись, столицы, личности, литература
+     * Каждый вопрос имеет 4 варианта ответа, один из которых правильный
+     */
+    const questions = [
+      // Лёгкие вопросы (10 баллов)
+      {
+        id: 1,
+        category: "Живопись",
+        difficulty: "easy",
+        points: 10,
+        question: "Кто написал картину «Мона Лиза»?",
+        options: [
+          "Леонардо да Винчи",
+          "Микеланджело",
+          "Рафаэль",
+          "Донателло"
+        ],
+        correct: 0
+      },
+      {
+        id: 2,
+        category: "Столицы",
+        difficulty: "easy",
+        points: 10,
+        question: "Столица Франции?",
+        options: [
+          "Париж",
+          "Лондон",
+          "Берлин",
+          "Рим"
+        ],
+        correct: 0
+      },
+      {
+        id: 3,
+        category: "Личности",
+        difficulty: "easy",
+        points: 10,
+        question: "Кто написал «Войну и мир»?",
+        options: [
+          "Лев Толстой",
+          "Фёдор Достоевский",
+          "Александр Пушкин",
+          "Антон Чехов"
+        ],
+        correct: 0
+      },
+      {
+        id: 4,
+        category: "Литература",
+        difficulty: "easy",
+        points: 10,
+        question: "Кто написал сказку «Золушка»?",
+        options: [
+          "Шарль Перро",
+          "Братья Гримм",
+          "Ганс Христиан Андерсен",
+          "Александр Пушкин"
+        ],
+        correct: 0
+      },
+      
+      // Средние вопросы (20 баллов)
+      {
+        id: 5,
+        category: "Живопись",
+        difficulty: "medium",
+        points: 20,
+        question: "Какой художник известен картиной «Звёздная ночь»?",
+        options: [
+          "Винсент Ван Гог",
+          "Пабло Пикассо",
+          "Клод Моне",
+          "Сальвадор Дали"
+        ],
+        correct: 0
+      },
+      {
+        id: 6,
+        category: "Столицы",
+        difficulty: "medium",
+        points: 20,
+        question: "Столица Австралии?",
+        options: [
+          "Канберра",
+          "Сидней",
+          "Мельбурн",
+          "Брисбен"
+        ],
+        correct: 0
+      },
+      {
+        id: 7,
+        category: "Личности",
+        difficulty: "medium",
+        points: 20,
+        question: "Кто был первым человеком в космосе?",
+        options: [
+          "Юрий Гагарин",
+          "Нил Армстронг",
+          "Валентина Терешкова",
+          "Алан Шепард"
+        ],
+        correct: 0
+      },
+      {
+        id: 8,
+        category: "Литература",
+        difficulty: "medium",
+        points: 20,
+        question: "Кто является автором романа «Преступление и наказание»?",
+        options: [
+          "Фёдор Достоевский",
+          "Лев Толстой",
+          "Иван Тургенев",
+          "Николай Гоголь"
+        ],
+        correct: 0
+      },
+      
+      // Сложные вопросы (30 баллов)
+      {
+        id: 9,
+        category: "Живопись",
+        difficulty: "hard",
+        points: 30,
+        question: "Кто является автором картины «Герника»?",
+        options: [
+          "Пабло Пикассо",
+          "Фрида Кало",
+          "Эдвард Мунк",
+          "Густав Климт"
+        ],
+        correct: 0
+      },
+      {
+        id: 10,
+        category: "Столицы",
+        difficulty: "hard",
+        points: 30,
+        question: "Столица Бразилии?",
+        options: [
+          "Бразилиа",
+          "Рио-де-Жанейро",
+          "Сан-Паулу",
+          "Салвадор"
+        ],
+        correct: 0
+      },
+      {
+        id: 11,
+        category: "Личности",
+        difficulty: "hard",
+        points: 30,
+        question: "Кто разработал теорию относительности?",
+        options: [
+          "Альберт Эйнштейн",
+          "Исаак Ньютон",
+          "Нильс Бор",
+          "Макс Планк"
+        ],
+        correct: 0
+      },
+      {
+        id: 12,
+        category: "Литература",
+        difficulty: "hard",
+        points: 30,
+        question: "Как называется первая книга трилогии «Властелин колец»?",
+        options: [
+          "«Братство Кольца»",
+          "«Две крепости»",
+          "«Возвращение короля»",
+          "«Хоббит»"
+        ],
+        correct: 0
+      }
+    ];
+
+    /**
+     * ==================== СОСТОЯНИЕ ИГРЫ ====================
+     */
+    let gameState = {
+      teams: [],
+      currentTeamIndex: 0,
+      currentQuestionIndex: 0,
+      scores: [0, 0, 0, 0],
+      askedQuestions: [],
+      soundEnabled: true,
+      audioContext: null
+    };
+
+    /**
+     * ==================== ИНИЦИАЛИЗАЦИЯ ИГРЫ ====================
+     */
+    document.addEventListener('DOMContentLoaded', () => {
+      // Инициализация Web Audio API для звуков
+      initAudio();
+      
+      // Обработчики событий
+      setupEventListeners();
+      
+      // Инициализация команд (если поля пустые - автозаполнение)
+      initializeTeams();
+      
+      // Обновление отображения счетов
+      updateScoreDisplay();
+    });
+
+    /**
+     * Инициализация Web Audio API для генерации звуков
+     */
+    function initAudio() {
+      try {
+        // Пытаемся создать AudioContext
+        window.AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (window.AudioContext) {
+          gameState.audioContext = new AudioContext();
+        }
+      } catch (e) {
+        console.log("Web Audio API не поддерживается в этом браузере");
+        gameState.soundEnabled = false;
+        document.getElementById('soundToggle').classList.add('muted');
+      }
+    }
+
+    /**
+     * Генерация простого звукового сигнала через Web Audio API
+     * @param {string} type - тип звука: 'correct', 'incorrect', 'fanfare'
+     */
+    function playSound(type) {
+      if (!gameState.soundEnabled || !gameState.audioContext) return;
+      
+      // Возобновляем AudioContext если он приостановлен (политика браузеров)
+      if (gameState.audioContext.state === 'suspended') {
+        gameState.audioContext.resume();
+      }
+      
+      const now = gameState.audioContext.currentTime;
+      
+      if (type === 'correct') {
+        // Приятный звук для правильного ответа
+        const oscillator = gameState.audioContext.createOscillator();
+        const gainNode = gameState.audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(gameState.audioContext.destination);
+        
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(523.25, now); // C5
+        oscillator.frequency.exponentialRampToValueAtTime(783.99, now + 0.1); // G5
+        
+        gainNode.gain.setValueAtTime(0.3, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.3);
+        
+        oscillator.start(now);
+        oscillator.stop(now + 0.3);
+      } 
+      else if (type === 'incorrect') {
+        // Низкий звук для неправильного ответа
+        const oscillator = gameState.audioContext.createOscillator();
+        const gainNode = gameState.audioContext.createGain();
+        
+        oscillator.connect(gainNode);
+        gainNode.connect(gameState.audioContext.destination);
+        
+        oscillator.type = 'sine';
+        oscillator.frequency.setValueAtTime(200, now);
+        oscillator.frequency.exponentialRampToValueAtTime(100, now + 0.2);
+        
+        gainNode.gain.setValueAtTime(0.3, now);
+        gainNode.gain.exponentialRampToValueAtTime(0.01, now + 0.2);
+        
+        oscillator.start(now);
+        oscillator.stop(now + 0.2);
+      }
+      else if (type === 'fanfare') {
+        // Фанфары для финального экрана
+        const notes = [523.25, 659.25, 783.99, 1046.50]; // C5, E5, G5, C6
+        let time = now;
+        
+        notes.forEach((freq, index) => {
+          const oscillator = gameState.audioContext.createOscillator();
+          const gainNode = gameState.audioContext.createGain();
+          
+          oscillator.connect(gainNode);
+          gainNode.connect(gameState.audioContext.destination);
+          
+          oscillator.type = 'triangle';
+          oscillator.frequency.value = freq;
+          
+          gainNode.gain.setValueAtTime(0, time);
+          gainNode.gain.linearRampToValueAtTime(0.2, time + 0.05);
+          gainNode.gain.linearRampToValueAtTime(0, time + 0.3);
+          
+          oscillator.start(time);
+          oscillator.stop(time + 0.3);
+          
+          time += 0.15;
+        });
+      }
+    }
+
+    /**
+     * Настройка обработчиков событий
+     */
+    function setupEventListeners() {
+      // Кнопка старта игры
+      document.getElementById('startBtn').addEventListener('click', startGame);
+      
+      // Кнопка переключения звука
+      document.getElementById('soundToggle').addEventListener('click', toggleSound);
+      
+      // Кнопки выбора уровня сложности
+      document.querySelectorAll('.level-buttons .btn').forEach(button => {
+        button.addEventListener('click', (e) => {
+          const level = e.currentTarget.dataset.level;
+          selectDifficulty(level);
+        });
+      });
+      
+      // Кнопка "Следующий вопрос"
+      document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+      
+      // Кнопка "Сыграть снова"
+      document.getElementById('playAgainBtn').addEventListener('click', resetGame);
+    }
+
+    /**
+     * Инициализация команд: берем названия из полей ввода или создаем автоматически
+     */
+    function initializeTeams() {
+      const teamNames = [];
+      for (let i = 1; i <= 4; i++) {
+        const input = document.getElementById(`team${i}`);
+        const name = input.value.trim() || `Команда ${i}`;
+        teamNames.push(name);
+        // Очищаем поле после сохранения
+        input.value = '';
+      }
+      gameState.teams = teamNames;
+    }
+
+    /**
+     * Переключение звука
+     */
+    function toggleSound() {
+      gameState.soundEnabled = !gameState.soundEnabled;
+      document.getElementById('soundToggle').classList.toggle('muted', !gameState.soundEnabled);
+      
+      // Если включаем звук, пробуем возобновить AudioContext
+      if (gameState.soundEnabled && gameState.audioContext?.state === 'suspended') {
+        gameState.audioContext.resume();
+      }
+    }
+
+    /**
+     * Запуск игры: переход на игровой экран, инициализация состояния
+     */
+    function startGame() {
+      // Сохраняем названия команд
+      initializeTeams();
+      
+      // Сбрасываем состояние игры
+      resetGameState();
+      
+      // Обновляем отображение
+      updateScoreDisplay();
+      updateCurrentTeamDisplay();
+      
+      // Переход на игровой экран
+      showScreen('gameScreen');
+      
+      // Воспроизводим стартовый звук
+      playSound('correct');
+    }
+
+    /**
+     * Сброс состояния игры к начальным значениям
+     */
+    function resetGameState() {
+      gameState.currentTeamIndex = 0;
+      gameState.currentQuestionIndex = 0;
+      gameState.scores = [0, 0, 0, 0];
+      gameState.askedQuestions = [];
+      
+      // Сбрасываем UI
+      document.getElementById('questionText').textContent = 'Выберите уровень сложности, чтобы получить вопрос!';
+      document.getElementById('optionsContainer').innerHTML = '';
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('feedback').className = 'feedback';
+      document.getElementById('nextBtn').classList.remove('visible');
+      document.getElementById('progressBar').style.width = '0%';
+      document.getElementById('questionNumber').textContent = '1';
+    }
+
+    /**
+     * Переключение между экранами
+     * @param {string} screenId - ID экрана для отображения
+     */
+    function showScreen(screenId) {
+      // Скрываем все экраны
+      document.querySelectorAll('.screen').forEach(screen => {
+        screen.classList.remove('active');
+        screen.classList.add('hidden');
+      });
+      
+      // Показываем нужный экран
+      const targetScreen = document.getElementById(screenId);
+      targetScreen.classList.remove('hidden');
+      targetScreen.classList.add('active');
+      
+      // Плавный скролл к верху экрана
+      window.scrollTo(0, 0);
+    }
+
+    /**
+     * Обновление отображения текущей команды
+     */
+    function updateCurrentTeamDisplay() {
+      document.getElementById('currentTeamName').textContent = gameState.teams[gameState.currentTeamIndex];
+      
+      // Обновляем подсветку активной команды в счетах
+      document.querySelectorAll('.team-score').forEach((el, index) => {
+        el.classList.toggle('active', index === gameState.currentTeamIndex);
+      });
+    }
+
+    /**
+     * Обновление отображения счетов команд
+     */
+    function updateScoreDisplay() {
+      const container = document.getElementById('scoreDisplay');
+      container.innerHTML = '';
+      
+      gameState.teams.forEach((team, index) => {
+        const scoreEl = document.createElement('div');
+        scoreEl.className = `team-score ${index === gameState.currentTeamIndex ? 'active' : ''}`;
+        scoreEl.innerHTML = `
+          <div style="font-size: 1.1rem; margin-bottom: 3px;">${team}</div>
+          <div class="result-score">${gameState.scores[index]}</div>
+        `;
+        container.appendChild(scoreEl);
+      });
+    }
+
+    /**
+     * Выбор уровня сложности и получение вопроса
+     * @param {string} difficulty - уровень: 'easy', 'medium', 'hard'
+     */
+    function selectDifficulty(difficulty) {
+      // Фильтруем вопросы по уровню сложности, которые еще не были заданы
+      const availableQuestions = questions.filter(q => 
+        q.difficulty === difficulty && !gameState.askedQuestions.includes(q.id)
+      );
+      
+      // Если вопросов этого уровня не осталось, берем любой нераскрытый вопрос
+      let selectedQuestion;
+      if (availableQuestions.length > 0) {
+        // Случайный выбор из доступных
+        selectedQuestion = availableQuestions[Math.floor(Math.random() * availableQuestions.length)];
+      } else {
+        // Берем любой вопрос, который еще не был задан
+        const remaining = questions.filter(q => !gameState.askedQuestions.includes(q.id));
+        if (remaining.length === 0) {
+          // Все вопросы заданы - завершаем игру
+          endGame();
+          return;
+        }
+        selectedQuestion = remaining[Math.floor(Math.random() * remaining.length)];
+      }
+      
+      // Запоминаем, что вопрос был задан
+      gameState.askedQuestions.push(selectedQuestion.id);
+      
+      // Отображаем вопрос
+      displayQuestion(selectedQuestion);
+      
+      // Обновляем прогресс
+      updateProgress();
+    }
+
+    /**
+     * Отображение вопроса и вариантов ответов
+     * @param {Object} question - объект вопроса
+     */
+    function displayQuestion(question) {
+      // Обновляем текст вопроса
+      document.getElementById('questionText').textContent = question.question;
+      
+      // Добавляем бейдж сложности
+      const badgeClass = {
+        'easy': 'badge-easy',
+        'medium': 'badge-medium',
+        'hard': 'badge-hard'
+      }[question.difficulty];
+      
+      const badgeText = {
+        'easy': 'Лёгкий • 10 баллов',
+        'medium': 'Средний • 20 баллов',
+        'hard': 'Сложный • 30 баллов'
+      }[question.difficulty];
+      
+      document.getElementById('questionText').innerHTML = `
+        <span class="difficulty-badge ${badgeClass}">${badgeText}</span><br>
+        ${question.question}
+      `;
+      
+      // Очищаем контейнер вариантов
+      const optionsContainer = document.getElementById('optionsContainer');
+      optionsContainer.innerHTML = '';
+      
+      // Создаем кнопки для каждого варианта ответа
+      question.options.forEach((option, index) => {
+        const optionBtn = document.createElement('button');
+        optionBtn.className = 'option-btn';
+        optionBtn.innerHTML = `
+          <span style="font-weight: 700; min-width: 25px;">${String.fromCharCode(65 + index)}.</span>
+          <span>${option}</span>
+        `;
+        optionBtn.addEventListener('click', () => selectAnswer(index, question));
+        optionsContainer.appendChild(optionBtn);
+      });
+      
+      // Скрываем кнопку "Следующий вопрос"
+      document.getElementById('nextBtn').classList.remove('visible');
+      
+      // Очищаем обратную связь
+      const feedback = document.getElementById('feedback');
+      feedback.textContent = '';
+      feedback.className = 'feedback';
+    }
+
+    /**
+     * Обработка выбора ответа
+     * @param {number} selectedIndex - индекс выбранного варианта
+     * @param {Object} question - объект текущего вопроса
+     */
+    function selectAnswer(selectedIndex, question) {
+      // Блокируем все кнопки вариантов
+      document.querySelectorAll('.option-btn').forEach(btn => {
+        btn.disabled = true;
+      });
+      
+      // Проверяем правильность ответа
+      const isCorrect = selectedIndex === question.correct;
+      const feedback = document.getElementById('feedback');
+      
+      if (isCorrect) {
+        // Правильный ответ
+        feedback.innerHTML = '✅ Правильно!';
+        feedback.className = 'feedback correct';
+        
+        // Начисляем баллы текущей команде
+        gameState.scores[gameState.currentTeamIndex] += question.points;
+        updateScoreDisplay();
+        
+        // Визуально выделяем правильный ответ
+        document.querySelectorAll('.option-btn')[question.correct].classList.add('correct');
+        
+        // Воспроизводим звук и конфетти
+        playSound('correct');
+        createConfetti(30); // Небольшое конфетти для правильного ответа
+      } else {
+        // Неправильный ответ
+        feedback.innerHTML = '❌ Неверно!';
+        feedback.className = 'feedback incorrect';
+        
+        // Визуально выделяем выбранный и правильный ответы
+        document.querySelectorAll('.option-btn')[selectedIndex].classList.add('incorrect');
+        document.querySelectorAll('.option-btn')[question.correct].classList.add('correct');
+        
+        // Воспроизводим звук ошибки
+        playSound('incorrect');
+      }
+      
+      // Показываем кнопку "Следующий вопрос"
+      document.getElementById('nextBtn').classList.add('visible');
+    }
+
+    /**
+     * Переход к следующему вопросу или завершение игры
+     */
+    function nextQuestion() {
+      // Переход к следующей команде (по кругу)
+      gameState.currentTeamIndex = (gameState.currentTeamIndex + 1) % 4;
+      gameState.currentQuestionIndex++;
+      
+      // Обновляем отображение
+      updateCurrentTeamDisplay();
+      updateScoreDisplay();
+      
+      // Если все вопросы заданы - завершаем игру
+      if (gameState.currentQuestionIndex >= 12) {
+        endGame();
+        return;
+      }
+      
+      // Обновляем счетчик вопросов и прогресс
+      document.getElementById('questionNumber').textContent = gameState.currentQuestionIndex + 1;
+      updateProgress();
+      
+      // Сбрасываем UI для нового вопроса
+      document.getElementById('questionText').textContent = 'Выберите уровень сложности, чтобы получить вопрос!';
+      document.getElementById('optionsContainer').innerHTML = '';
+      document.getElementById('feedback').textContent = '';
+      document.getElementById('feedback').className = 'feedback';
+      document.getElementById('nextBtn').classList.remove('visible');
+    }
+
+    /**
+     * Обновление прогресс-бара
+     */
+    function updateProgress() {
+      const progress = (gameState.currentQuestionIndex / 12) * 100;
+      document.getElementById('progressBar').style.width = `${progress}%`;
+    }
+
+    /**
+     * Завершение игры и переход на экран результатов
+     */
+    function endGame() {
+      // Сортируем команды по очкам для отображения результатов
+      const results = gameState.teams.map((team, index) => ({
+        name: team,
+        score: gameState.scores[index],
+        index: index
+      })).sort((a, b) => b.score - a.score);
+      
+      // Отображаем результаты
+      const resultsList = document.getElementById('resultsList');
+      resultsList.innerHTML = '';
+      
+      results.forEach((result, rank) => {
+        const li = document.createElement('li');
+        li.className = `result-item ${rank === 0 ? 'first' : rank === 1 ? 'second' : rank === 2 ? 'third' : ''}`;
+        li.innerHTML = `
+          <span>${rank === 0 ? '🏆' : rank === 1 ? '🥈' : rank === 2 ? '🥉' : '⭐'} ${result.name}</span>
+          <span class="result-score">${result.score} баллов</span>
+        `;
+        resultsList.appendChild(li);
+      });
+      
+      // Устанавливаем финальное сообщение в зависимости от результата
+      const topScore = results[0].score;
+      const finalMessage = document.getElementById('finalMessage');
+      
+      if (topScore >= 250) {
+        finalMessage.textContent = "Вы — настоящие гении! 🌟 Невероятный результат!";
+      } else if (topScore >= 180) {
+        finalMessage.textContent = "Отличная работа, капитаны! 🎉 Вы показали высший класс!";
+      } else if (topScore >= 120) {
+        finalMessage.textContent = "Хороший результат! 👍 Продолжайте в том же духе!";
+      } else {
+        finalMessage.textContent = "Спасибо за участие! 💫 Практика сделает вас сильнее!";
+      }
+      
+      // Воспроизводим фанфары и создаем конфетти для финала
+      playSound('fanfare');
+      createConfetti(100); // Много конфетти для финального экрана
+      
+      // Переход на экран результатов
+      setTimeout(() => {
+        showScreen('resultsScreen');
+      }, 1500);
+    }
+
+    /**
+     * Создание анимации конфетти
+     * @param {number} count - количество частиц конфетти
+     */
+    function createConfetti(count) {
+      const container = document.getElementById('confettiContainer');
+      container.style.display = 'block';
+      container.innerHTML = '';
+      
+      const colors = [
+        '#FF9F43', '#2ECC71', '#F1C40F', '#3498DB', '#9B59B6', 
+        '#E74C3C', '#1ABC9C', '#F39C12', '#34495E'
+      ];
+      
+      for (let i = 0; i < count; i++) {
+        const confetti = document.createElement('div');
+        confetti.className = 'confetti';
+        
+        // Случайные параметры
+        const size = Math.random() * 10 + 8;
+        const color = colors[Math.floor(Math.random() * colors.length)];
+        const left = Math.random() * 100;
+        const delay = Math.random() * 0.5;
+        const duration = Math.random() * 3 + 2;
+        
+        // Применяем стили
+        confetti.style.width = `${size}px`;
+        confetti.style.height = `${size}px`;
+        confetti.style.backgroundColor = color;
+        confetti.style.left = `${left}%`;
+        confetti.style.top = '-20px';
+        confetti.style.borderRadius = Math.random() > 0.5 ? '50%' : '2px';
+        confetti.style.animation = `confetti-fall ${duration}s ease-in ${delay}s forwards`;
+        confetti.style.opacity = '0';
+        confetti.style.transform = `rotate(${Math.random() * 360}deg)`;
+        
+        // Добавляем в контейнер
+        container.appendChild(confetti);
+        
+        // Запускаем анимацию появления
+        setTimeout(() => {
+          confetti.style.opacity = '1';
+        }, delay * 1000);
+      }
+      
+      // Очищаем конфетти через 5 секунд
+      setTimeout(() => {
+        container.style.display = 'none';
+        container.innerHTML = '';
+      }, 5000);
+    }
+
+    /**
+     * Полный сброс игры для новой партии
+     */
+    function resetGame() {
+      // Скрываем экран результатов
+      showScreen('welcomeScreen');
+      
+      // Сбрасываем поля ввода команд
+      for (let i = 1; i <= 4; i++) {
+        document.getElementById(`team${i}`).value = '';
+      }
+      
+      // Воспроизводим звук при возврате в меню
+      playSound('correct');
+    }
+  </script>
+</body>
+</html>
